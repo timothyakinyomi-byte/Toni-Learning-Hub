@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toni☆ Learning Hub</title>
+<meta name="claude:search" content="A simple learning site with three series: The Daily Deposit, a daily career point and word of the day on navy and gold; Chapter &amp; Verse, short book summaries on cream and green; and The Word, Retold, Bible stories told in modern words with lessons, on cream and purple. Visitors pick a series, tap a date and scroll through that day's entry. Also known as a daily tips archive, book summary library or daily devotional.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0f1f3d;--navy2:#172c52;--gold:#d4af37;--cream:#F7F1E3;--green:#1F4D3A;--green2:#12261d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;font:17px/1.6 Lora,Georgia,serif;overflow-x:clip;transition:background .3s}
+body.dd{background:var(--navy);color:#f4ecd8}
+body.cv{background:light-dark(var(--cream),var(--green2));color:light-dark(var(--green),var(--cream))}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,4vw)}
+header{padding:28px 0 8px;text-align:center}
+.brand{font:700 clamp(34px,7vw,52px)/1.05 'Playfair Display',Georgia,serif;margin:0}
+.brand span{color:var(--gold)}
+.tag{margin:6px 0 0;font-style:italic;opacity:.85}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:22px 0 6px;padding:5px;border-radius:30px;background:#0002}
+body.cv .tabs{background:light-dark(#1F4D3A14,#ffffff12)}
+.tabs button{font:700 16px/1.2 'Playfair Display',Georgia,serif;min-height:48px;border:0;border-radius:26px;background:transparent;color:inherit;cursor:pointer;padding:8px 10px}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--navy)}
+body.cv .tabs button[aria-selected=true]{background:light-dark(var(--green),var(--gold));color:light-dark(var(--cream),var(--green2))}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.about{text-align:center;font-size:15px;opacity:.85;margin:10px 0 4px}
+h2.pick{font:700 15px/1 Lora,serif;margin:22px 0 8px;opacity:.8}
+.dates{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.dates button{flex:none;scroll-snap-align:start;width:74px;min-height:84px;border-radius:16px;border:2px solid #ffffff30;background:transparent;color:inherit;cursor:pointer;font:15px/1.2 Lora,serif;padding:8px 4px}
+body.cv .dates button{border-color:light-dark(#1F4D3A40,#ffffff30)}
+.dates b{display:block;font:700 28px/1.1 'Playfair Display',serif}
+.dates button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+body.cv .dates button[aria-pressed=true]{background:light-dark(var(--green),var(--gold));border-color:transparent;color:light-dark(var(--cream),var(--green2))}
+.day{font:italic 700 clamp(22px,4.5vw,28px)/1.2 'Playfair Display',serif;margin:18px 0 12px;color:var(--gold)}
+body.cv .day{color:light-dark(#a8861a,var(--gold))}
+.card{border-radius:20px;padding:22px clamp(18px,4vw,30px);margin:0 0 16px}
+body.dd .card{background:var(--navy2);border:1px solid #d4af3755}
+body.cv .card{background:light-dark(#fffdf7,#1a3528);border:1px solid light-dark(#c9a22766,#c9a22744)}
+.lab{font:700 13px/1.3 Lora,serif;color:var(--gold);margin:0 0 6px}
+body.cv .lab{color:light-dark(#9c7c12,var(--gold))}
+.card h3{font:700 clamp(26px,5.4vw,36px)/1.1 'Playfair Display',serif;margin:0 0 10px}
+.card p{margin:0 0 10px}
+.say{font-style:italic;opacity:.85}
+.ex{border-left:3px solid var(--gold);padding-left:14px;font-style:italic}
+.try{border-radius:14px;padding:14px 16px;margin-top:12px;background:#d4af371f}
+body.cv .apply{border-radius:14px;padding:14px 16px;margin-top:8px;background:light-dark(var(--green),#0d1d15);color:var(--cream)}
+body.cv .apply .lab{color:#e2c35a}
+.book-head{text-align:center;padding:28px 18px}
+.book-head h3{font-size:clamp(32px,7vw,46px)}
+.by{font-style:italic;color:light-dark(#9c7c12,var(--gold));margin:0 0 12px}
+.num{display:inline-block;font:700 13px Lora,serif;padding:6px 14px;border:1.5px solid var(--gold);border-radius:20px;margin-top:6px}
+.empty{opacity:.8;font-style:italic;padding:20px 0}
+footer{text-align:center;padding:26px 16px 40px;font:italic 700 16px 'Playfair Display',serif;opacity:.85}
+body.wr{background:light-dark(var(--cream),#1e1030);color:light-dark(#3A1D5C,var(--cream))}
+body.wr .tabs{background:light-dark(#3A1D5C14,#ffffff12)}
+body.wr .tabs button[aria-selected=true]{background:light-dark(#3A1D5C,var(--gold));color:light-dark(var(--cream),#1e1030)}
+body.wr .dates button{border-color:light-dark(#3A1D5C40,#ffffff30)}
+body.wr .dates button[aria-pressed=true]{background:light-dark(#3A1D5C,var(--gold));border-color:transparent;color:light-dark(var(--cream),#1e1030)}
+body.wr .day{color:light-dark(#a8861a,var(--gold))}
+body.wr .card{background:light-dark(#fffdf7,#2a1745);border:1px solid light-dark(#c9a22766,#c9a22744)}
+body.wr .lab{color:light-dark(#9c7c12,var(--gold))}
+body.wr .by{color:light-dark(#9c7c12,var(--gold))}
+body.wr .verse{font:italic 700 clamp(22px,4.6vw,28px)/1.4 'Playfair Display',serif;margin:6px 0 10px}
+body.wr .apply{border-radius:14px;padding:14px 16px;margin-top:8px;background:light-dark(#3A1D5C,#140a22);color:var(--cream)}
+body.wr .apply .lab{color:#e2c35a}
+body.wr .try{background:#c9a22724}
+body.wr .pidgin{font:italic 700 18px/1.4 'Playfair Display',serif;color:light-dark(#9c7c12,var(--gold))}
+@media(max-width:480px){.tabs button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+</style></head>
+<body class="dd">
+<div class="wrap">
+<header>
+<p class="brand">Toni<span>☆</span></p>
+<p class="tag">Learn something new, one day at a time</p>
+<div class="tabs" role="tablist">
+<button id="tab-dd" role="tab" aria-selected="true">The Daily Deposit</button>
+<button id="tab-cv" role="tab" aria-selected="false">Chapter &amp; Verse</button>
+<button id="tab-wr" role="tab" aria-selected="false">The Word, Retold</button>
+</div>
+<p class="about" id="about">A career point and a word of the day, every morning.</p>
+</header>
+<main>
+<h2 class="pick">Pick a day</h2>
+<div class="dates" id="dates"></div>
+<div id="entry"></div>
+</main>
+</div>
+<footer id="foot">Toni☆ · Learn something new every day</footer>
+
+<script>
+/* ============================================================
+   CONTENT. To add a day, add one object to the right list,
+   just above its NEXT marker. Dates are YYYY-MM-DD.
+   ============================================================ */
+const DEPOSITS = [
+  {date:"2026-12-17",
+   point:"Bring the decision, not just the problem",
+   body:"When you escalate an issue, your boss has to do the thinking you skipped. Arrive with the problem, two options and your pick. Leaders trust the people who make their decisions easier.",
+   tryToday:"Before your next escalation, write one line: \"I recommend ___ because ___.\"",
+   word:"sanguine", say:"SANG-gwin", pos:"adjective",
+   meaning:"Hopeful and calm, even when things look hard.",
+   example:"Even after a tough quarter, our manager stayed sanguine about the year ahead."},
+  {date:"2026-12-18",
+   point:"Raise the red flag early",
+   body:"Bad news gets more expensive with time. When a project slips or a deadline looks shaky, tell your boss early, with the facts and your proposed fix. Early warnings build trust, and late surprises cost it.",
+   tryToday:"Share one risk you've been holding back with your manager, in two lines: what you see, and what you suggest.",
+   word:"prescient", say:"PRESH-uhnt", pos:"adjective",
+   meaning:"Seeing or knowing what will happen before it happens.",
+   example:"Her prescient call to back up the files before the system update saved the team a week of work."},
+  {date:"2026-12-19",
+   point:"End every meeting with names and dates",
+   body:"Many meetings end in agreement but no action, so the same issue returns next week. Before people leave, say each next step aloud, who owns it and by when. A one-line recap message afterwards turns talk into commitments.",
+   tryToday:"In your next meeting, use the last two minutes to read out each action, its owner and its deadline.",
+   word:"assiduous", say:"uh-SIJ-oo-us", pos:"adjective",
+   meaning:"Showing great care and steady, hard work over time.",
+   example:"Ngozi's assiduous follow-up with the vendor in Ikeja got the delivery back on schedule."},
+  /*NEXT_DEPOSIT*/
+];
+
+const BOOKS = [
+  {date:"2026-12-17", title:"Atomic Habits", author:"James Clear",
+   summary:"Big results rarely come from one big push. They come from small things you repeat every day, built so they are easy to keep.",
+   ideas:[
+    {title:"Small gains add up", text:"Getting just a little better each day looks like nothing at first. Over months it adds up to a big difference, in either direction. Results often show up long after the effort, so keep going through the quiet stretch.", apply:"Ten careful minutes a day on one skill, a course chapter or a new language becomes real expertise by year end."},
+    {title:"Build the system, not just the goal", text:"Everyone in the race wants to win, so the goal is not what sets people apart. The daily process is. Goals give direction; systems do the moving.", apply:"Use a fixed checklist for every report instead of only aiming for zero errors. Give your weekly meetings the same steady routine."},
+    {title:"Become the person first", text:"Lasting habits start with who you decide to be, not what you want to get. Every small action is a vote for that person.", apply:"\"I am a leader who grows people\" becomes one coaching chat a week. \"I am a healthy person\" becomes a short walk after lunch."},
+    {title:"Four ways to make habits stick", text:"Make a good habit obvious, attractive, easy and satisfying. To break a bad one, flip them: hide it, make it unappealing, add effort, remove the reward.", apply:"Leave the book you want to read on your desk where you will see it. Charge your phone outside the bedroom so late-night scrolling takes effort."},
+    {title:"Start tiny, and never miss twice", text:"Shrink a new habit to a two-minute version and attach it to something you already do: after X, I will Y. Missing once happens. Missing twice starts a new habit.", apply:"\"After I log in at work, I write my top three priorities.\" \"After my morning coffee, I read two pages.\""}
+   ],
+   action:"Pick one habit. Shrink it to two minutes, attach it to something you already do every day, and tick it off for seven days.",
+   question:"What kind of person are your everyday habits quietly voting for you to become?"},
+  {date:"2026-12-17", title:"The Psychology of Money", author:"Morgan Housel",
+   summary:"Doing well with money has less to do with how smart you are and more to do with how you behave, day after day.",
+   ideas:[
+    {title:"Behaviour beats brains", text:"Two people with the same income can end up in very different places. Patience, discipline and calm under pressure matter more with money than clever formulas.", apply:"At work, look past the numbers to how people behave: do they keep their word when things are tight? Watch your own money habits the same way."},
+    {title:"Know when you have enough", text:"If the target keeps moving, no amount ever feels like enough, and people take risks they don't need to chase more. Decide what enough looks like for you.", apply:"Agree with your household what \"enough\" is for this season. It frees you to work and give from contentment, not comparison."},
+    {title:"Time does the heavy lifting", text:"Steady growth over many years does more than big wins over a few. The key is to stay in the game long enough for compounding to work.", apply:"Start saving early, even if small. Keep investing in your skills and learning: the payoff grows with every year."},
+    {title:"Real wealth is what you can't see", text:"Wealth is the money you didn't spend. The car and the clothes show what someone spent, not what they have. Savings stay quiet.", apply:"Don't judge a client, a colleague or yourself by appearances. Build a quiet cushion first, then decide what to show."},
+    {title:"Leave room for error", text:"Plans meet surprises. A gap between what you hope for and what you can survive keeps you from being forced to quit at the worst moment.", apply:"Keep an emergency fund. Plan your budget for a bad month, and build spare time and money into every project."}
+   ],
+   action:"Set up a small automatic saving that moves on payday, before you can spend it. Keep it going for the next three months.",
+   question:"What would \"enough\" look like for you and your family, and how would knowing it change your choices?"},
+  {date:"2026-12-19", title:"Start with Why", author:"Simon Sinek",
+   summary:"People and teams follow leaders who are clear about why they do what they do, not only what they do.",
+   ideas:[
+    {title:"The Golden Circle", text:"Picture three rings: Why in the middle, then How, then What. Most people explain themselves from the outside in, starting with what they do. Those who inspire start in the middle, with their purpose.", apply:"Before your next pitch or interview, open with one sentence on why the work matters to you, then how you do it, then what you offer."},
+    {title:"People buy the why", text:"We are drawn to people and brands whose beliefs match ours. Features and prices can be copied. A clear purpose is harder to copy and easier to trust.", apply:"Ask yourself why a customer or employer should choose you over someone with the same skills. Your answer is your why."},
+    {title:"Inspire, don't just push", text:"Discounts, pressure and fear can win a quick yes, but they buy no loyalty. People who are inspired come back on their own and stay through hard times.", apply:"When you need buy-in from your team, explain the reason behind the request instead of leaning only on deadlines or rewards."},
+    {title:"Clear, disciplined, consistent", text:"Trust grows when your why is clear, your how is disciplined, and your what lines up with both. When words and actions match, people believe you.", apply:"Write down two values you claim. Check this week's calendar: does your time show them? Adjust one thing that doesn't fit."},
+    {title:"Win the early believers", text:"New ideas spread first through a small group who share your belief, not through the cautious majority. Win them and the rest follow.", apply:"Launching an idea at work or a side business? Find the few people who already care and build with them before chasing everyone."}
+   ],
+   action:"Write your own why in one sentence: \"I ___ so that ___.\" Share it with one person you trust and ask if it sounds like you.",
+   question:"If the people around you described why you do your work, what would they say, and is it what you would want them to say?"},
+  /*NEXT_BOOK*/
+];
+
+const STORIES = [
+  {date:"2026-12-18", title:"David vs Goliath", ref:"1 Samuel 17",
+   hook:"A shepherd boy, a giant who had everybody shaking for 40 days, and one stone that changed the scoreboard.",
+   scenes:[
+    {title:"The giant who ran the timeline", text:"Picture the Valley of Elah. Israel on one hill, the Philistines on the other, a valley in between. Every morning and every evening, for 40 days, one man walks out: Goliath of Gath. Close to ten feet tall. His armour alone weighs more than a bag of cement. His message never changes: \"Send me one man. Let us settle this.\"", pidgin:"King Saul and his whole army? Na so everybody dey shake."},
+    {title:"The delivery boy asks the real question", text:"David is the youngest of eight brothers, not even in the army. His dad sends him to the camp with bread, roasted grain and cheese. He hears the giant's trash talk and asks what nobody else will: \"Who is this uncircumcised Philistine, that he should defy the armies of the living God?\" His big brother Eliab tells him off: \"You only came to watch.\" David's reply is short: \"Is there not a cause?\"", pidgin:""},
+    {title:"Five stones and a sling", text:"Saul says, \"You're just a boy.\" David answers with his record: a lion and a bear came for his father's sheep, and God helped him win both times. Saul offers his own royal armour. David tries it on and can barely move: \"I cannot go with these; for I have not proved them.\" So he picks five smooth stones from the stream and takes his sling. Goliath laughs: \"Am I a dog, that you come to me with sticks?\" David runs toward him. One stone. Forehead. The giant falls flat on his face.", pidgin:"No be by size. Game over."}
+   ],
+   verse:"Thou comest to me with a sword, and with a spear, and with a shield: but I come to thee in the name of the LORD of hosts, the God of the armies of Israel, whom thou hast defied.",
+   verseRef:"1 Samuel 17:45 (KJV)",
+   lessons:[
+    {title:"Your private wins are training", text:"The lion and the bear happened where nobody was watching. What God helped you through in secret prepares you for what you face in public."},
+    {title:"Fight with what you have tested", text:"Saul's armour was impressive, but it wasn't David's. Use the gifts and tools God gave you, not someone else's."},
+    {title:"Measure the giant against God", text:"The army compared Goliath to themselves. David compared him to God, and the giant looked small."}
+   ],
+   reflection:"What giant has been shouting at you every morning and every evening? Before you face it, remember your lion and your bear: one time God already came through for you.",
+   challenge:"Write down one past win. Read it out loud the next time the giant starts talking."},
+  {date:"2026-12-19", title:"Zacchaeus: The Man in the Tree", ref:"Luke 19:1-10",
+   hook:"The most talked-about man in Jericho climbed a tree just to catch a glimpse of Jesus. Jesus looked up and called him by name.",
+   scenes:[
+    {title:"The rich man nobody liked", text:"Jericho is buzzing. Jesus is passing through town and the streets are packed. Somewhere in that crowd is Zacchaeus, the chief tax collector, and he is rich. Tax collectors worked for Rome and were known for taking more than they should. When he walks past, people look away and whisper.", pidgin:"Money full hand, but friends no dey."},
+    {title:"Short man, big plan", text:"Zacchaeus wants to see who Jesus is, but there's a problem: he is short, and the crowd won't make space. So he does something no big man would do in public. He runs ahead of everyone and climbs a sycamore tree on the route. Fine robe, tree branches, zero shame. He just wants one look.", pidgin:"When you really want something, shame no fit hold you."},
+    {title:"The dinner that changed everything", text:"Jesus reaches the tree, stops and looks up: \"Zacchaeus, make haste, and come down; for to day I must abide at thy house.\" He scrambles down full of joy. The crowd grumbles that Jesus is now the guest of a sinner. But Zacchaeus stands and says: \"Behold, Lord, the half of my goods I give to the poor; and if I have taken any thing from any man by false accusation, I restore him fourfold.\" Jesus replies: \"This day is salvation come to this house.\"", pidgin:""}
+   ],
+   verse:"For the Son of man is come to seek and to save that which was lost.",
+   verseRef:"Luke 19:10 (KJV)",
+   lessons:[
+    {title:"Don't let the crowd block your view", text:"Busyness, other people's opinions or your own limits can stand between you and Jesus. Find your tree: a quiet hour, a Bible plan, a friend who prays with you."},
+    {title:"Jesus knows your name", text:"Nobody introduced Zacchaeus, yet Jesus called him by name. No one is too far gone or too forgotten for God to notice."},
+    {title:"Real change shows in what you do", text:"Zacchaeus didn't only feel sorry. He gave to the poor and paid people back four times over. True repentance makes things right with others."}
+   ],
+   reflection:"What crowd stands between you and Jesus today: busyness, shame or what people will say? Like Zacchaeus, you may be one step from a fresh start. Prayer: Lord, thank You for seeing me and calling me by name. Help me come down quickly and follow You with my whole life. Amen.",
+   challenge:"Make one thing right today: return what you borrowed, settle what you owe, or say sorry to someone you wronged."},
+  /*NEXT_STORY*/
+];
+/* ======================= end of content ======================= */
+
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const FULLD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const FULLM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const parse=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const S={dd:{list:DEPOSITS,about:'A career point and a word of the day, every morning.',foot:'Toni☆ · Learn something new every day'},
+         cv:{list:BOOKS,about:'One book, the big ideas. New summaries every Wednesday and Saturday.',foot:'Toni☆ · One book, the big ideas'},
+         wr:{list:STORIES,about:'Bible stories, told for today. A new story and lesson every morning.',foot:'Toni☆ · One story, a lesson for today'}};
+let tab='dd',sel=null;
+
+const datesOf=t=>[...new Set(S[t].list.map(e=>e.date))].sort().reverse();
+
+function depositHTML(e){return `
+<article class="card"><p class="lab">Career point</p><h3>${esc(e.point)}</h3><p>${esc(e.body)}</p>
+<div class="try"><p class="lab">Try today</p><p>${esc(e.tryToday)}</p></div></article>
+<article class="card"><p class="lab">Word of the day</p><h3>${esc(e.word)}</h3>
+<p class="say">${esc(e.say)}${e.pos?' · '+esc(e.pos):''}</p><p>${esc(e.meaning)}</p><p class="ex">“${esc(e.example)}”</p></article>`}
+
+function bookHTML(b){return `
+<article class="card book-head"><p class="lab">Chapter &amp; Verse</p><h3>${esc(b.title)}</h3><p class="by">by ${esc(b.author)}</p>
+<p>${esc(b.summary)}</p><span class="num">${b.ideas.length} big ideas</span></article>
+${b.ideas.map((i,n)=>`<article class="card"><p class="lab">Big idea ${n+1}</p><h3>${esc(i.title)}</h3><p>${esc(i.text)}</p>
+<div class="apply"><p class="lab">Put it to work</p><p>${esc(i.apply)}</p></div></article>`).join('')}
+<article class="card"><p class="lab">Your turn</p><h3>Put it to work this week</h3>
+<div class="try"><p class="lab">One action to try</p><p>${esc(b.action)}</p></div>
+<div class="try"><p class="lab">One question to think about</p><p>${esc(b.question)}</p></div></article>`}
+
+function storyHTML(s){return `
+<article class="card book-head"><p class="lab">The Word, Retold</p><h3>${esc(s.title)}</h3><p class="by">${esc(s.ref)}</p>
+<p>${esc(s.hook)}</p><span class="num">${s.scenes.length} scenes · ${s.lessons.length} lessons</span></article>
+${s.scenes.map((c,n)=>`<article class="card"><p class="lab">Scene ${n+1}</p><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.pidgin?`<p class="pidgin">${esc(c.pidgin)}</p>`:''}</article>`).join('')}
+<article class="card"><p class="lab">The key verse</p><p class="verse">“${esc(s.verse)}”</p><p class="by">${esc(s.verseRef)}</p></article>
+<article class="card"><p class="lab">Lessons for today</p>${s.lessons.map((l,n)=>`<div class="apply"><p class="lab">Lesson ${n+1}: ${esc(l.title)}</p><p>${esc(l.text)}</p></div>`).join('')}</article>
+<article class="card"><p class="lab">Pause and reflect</p><p>${esc(s.reflection)}</p>
+<div class="try"><p class="lab">Today's challenge</p><p>${esc(s.challenge)}</p></div></article>`}
+
+function render(){
+  document.body.className=tab;
+  $('tab-dd').setAttribute('aria-selected',tab==='dd');$('tab-cv').setAttribute('aria-selected',tab==='cv');$('tab-wr').setAttribute('aria-selected',tab==='wr');
+  $('about').textContent=S[tab].about;$('foot').textContent=S[tab].foot;
+  const ds=datesOf(tab);
+  if(!ds.includes(sel))sel=ds[0]||null;
+  $('dates').innerHTML=ds.map(d=>{const x=parse(d);return `<button data-d="${esc(d)}" aria-pressed="${d===sel}">${DAYS[x.getDay()]}<b>${x.getDate()}</b>${MON[x.getMonth()]}</button>`}).join('');
+  if(!sel){$('entry').innerHTML='<p class="empty">Nothing here yet. Check back soon.</p>';return}
+  const x=parse(sel),items=S[tab].list.filter(e=>e.date===sel);
+  $('entry').innerHTML=`<p class="day">${FULLD[x.getDay()]}, ${x.getDate()} ${FULLM[x.getMonth()]} ${x.getFullYear()}</p>`+
+    items.map(tab==='dd'?depositHTML:tab==='cv'?bookHTML:storyHTML).join('');
+}
+function go(t,d,push){tab=t;sel=d;render();if(push){const h='#'+t+(sel?'-'+sel:'');if(location.hash!==h)history.replaceState(null,'',h)}}
+function fromHash(){const m=location.hash.match(/^#(dd|cv|wr)(?:-(\d{4}-\d{2}-\d{2}))?$/);if(m)go(m[1],m[2]||null,false);else go('dd',null,false)}
+
+$('tab-dd').onclick=()=>go('dd',null,true);
+$('tab-cv').onclick=()=>go('cv',null,true);
+$('tab-wr').onclick=()=>go('wr',null,true);
+$('dates').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){go(tab,b.dataset.d,true);$('entry').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+addEventListener('hashchange',fromHash);
+fromHash();
+addEventListener('claude:export',e=>e.detail.setRows('#entry',[
+  ...DEPOSITS.map(d=>({Series:'The Daily Deposit',Date:d.date,'Career point':d.point,Text:d.body,'Try today':d.tryToday,Word:d.word,Meaning:d.meaning,Example:d.example})),
+  ...BOOKS.map(b=>({Series:'Chapter & Verse',Date:b.date,Book:b.title+' by '+b.author,Summary:b.summary,Ideas:b.ideas.map(i=>i.title+': '+i.text+' '+i.apply).join(' | '),Action:b.action,Question:b.question})),
+  ...STORIES.map(s=>({Series:'The Word, Retold',Date:s.date,Story:s.title+' ('+s.ref+')',Summary:s.hook,Scenes:s.scenes.map(c=>c.title+': '+c.text).join(' | '),Verse:s.verse+' '+s.verseRef,Lessons:s.lessons.map(l=>l.title+': '+l.text).join(' | '),Reflection:s.reflection,Challenge:s.challenge}))]));
+}
+</script>
+</body></html>
