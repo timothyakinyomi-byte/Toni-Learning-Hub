@@ -84,6 +84,21 @@ body.wr .pidgin{font:italic 700 18px/1.4 'Playfair Display',serif;color:light-da
 #privacy p{margin:0 0 12px}
 #privacy a{color:inherit}
 #privacy form button{font:700 16px/1.2 'Playfair Display',Georgia,serif;min-height:44px;padding:8px 24px;border:0;border-radius:24px;background:var(--navy);color:var(--cream);cursor:pointer}
+#engage .faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 6px}
+#engage button,#engage .share{font:16px/1.25 Lora,Georgia,serif;min-height:48px;padding:8px 14px;border-radius:26px;border:1.5px solid var(--gold);background:transparent;color:inherit;cursor:pointer}
+#engage button[aria-pressed=true],#engage .send{background:var(--gold);color:var(--navy)}
+#engage button:disabled{opacity:.6}
+#engage .thanks{min-height:1.6em;margin:0;font-style:italic}
+#engage .share{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-weight:700}
+#engage label{display:block;margin:10px 0 4px}
+#engage input,#engage textarea{width:100%;font:inherit;padding:10px 14px;border-radius:12px;border:1.5px solid var(--gold);background:var(--cream);color:var(--navy)}
+#engage textarea{min-height:110px;resize:vertical}
+#engage .send{margin-top:12px;padding:8px 26px;font-weight:700}
+#engage .hp{position:absolute;left:-9999px}
+#engage .cm{border-top:1px solid #d4af3755;padding:12px 0 2px;overflow-wrap:anywhere}
+#engage .cm p{white-space:pre-wrap}
+#engage .hint{font-size:15px;opacity:.85}
+#engage a:focus-visible,#engage input:focus-visible,#engage textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style></head>
 <body class="dd">
 <div class="wrap">
@@ -101,6 +116,17 @@ body.wr .pidgin{font:italic 700 18px/1.4 'Playfair Display',serif;color:light-da
 <h2 class="pick">Pick a day</h2>
 <div class="dates" id="dates"></div>
 <div id="entry"></div>
+<section id="engage" aria-label="React, share and comment" hidden>
+<div class="card"><p class="lab">Was this helpful? Tap to react</p>
+<div class="faces" id="faces"></div><p class="thanks" id="thanks" role="status"></p>
+<a class="share" id="share" target="_blank" rel="noopener">Share on WhatsApp</a></div>
+<div class="card"><p class="lab">Comments</p><div id="comments"></div>
+<form id="cform"><label for="cname">Your name</label><input id="cname" maxlength="40" autocomplete="given-name" required>
+<label for="ctext">Your comment</label><textarea id="ctext" maxlength="600" required></textarea>
+<div class="hp" aria-hidden="true"><input id="cweb" tabindex="-1" autocomplete="off" aria-label="Leave empty"></div>
+<p class="hint">Toni reads each comment before it appears here.</p>
+<button class="send">Send comment</button><p class="thanks" id="cmsg" role="status"></p></form></div>
+</section>
 </main>
 </div>
 <footer id="foot">Toni☆ · Learn something new every day</footer>
@@ -108,8 +134,9 @@ body.wr .pidgin{font:italic 700 18px/1.4 'Playfair Display',serif;color:light-da
 <dialog id="privacy" aria-labelledby="privacy-title">
 <h2 id="privacy-title">Privacy</h2>
 <p>This site uses Google Analytics to count visits and see which posts are read. It sets cookies in your browser and tells us things like the pages you open, your type of device, your approximate location and how you found the site.</p>
-<p>We don't ask for your name, email or phone number, and we use these reports only to understand and improve the site.</p>
-<p>Google processes this information for us. You can read <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses it</a>.</p>
+<p>We use these reports only to understand and improve the site. We never ask for your email or phone number.</p>
+<p>If you react to a post, we store your reaction with a random code kept in your browser, so it is counted once. If you comment, we store the name and message you type. Once approved, both are public, so use any name you like and leave out private details.</p>
+<p>Google processes the visit information for us, and Netlify hosts the site and stores reactions and comments. You can read <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses it</a>.</p>
 <p>If you'd rather not be counted, block cookies in your browser settings or use <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google's opt-out add-on</a>. The site will still work.</p>
 <form method="dialog"><button>Close</button></form>
 </dialog>
@@ -330,7 +357,53 @@ function track(){
   seen=path;
   gtag('event','page_view',{page_title:k[1]+(e?': '+(e.title||e.point):''),page_location:location.origin+path+location.search});
 }
-function go(t,d,push){tab=t;sel=d;render();if(push){const h='#'+t+(sel?'-'+sel:'');if(location.hash!==h)History.prototype.replaceState.call(history,null,'',h)}track()}
+/* Reactions, WhatsApp share and comments: live website only. Keep this block. The server side is in netlify/functions. */
+const LIVE=/(^|\.)toni-learning-hub\.com\.ng$/.test(location.hostname);
+const KINDS=[['love','❤️','Loved it'],['blessed','🙏','Blessed me'],['learned','💡','Learned something'],['welldone','👏','Well done']];
+let post='',counts={},mine=[],known=false,vid='';
+try{vid=localStorage.getItem('hub-v')||''}catch{}
+if(!/^[a-z0-9]{16,40}$/.test(vid)){vid=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('hub-v',vid)}catch{}}
+const note=(name,p)=>{if(window.gtag)gtag('event',name,{post_id:post,...p})};
+const send=async b=>{const r=await fetch('/api/hub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({post,...b})});
+  if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||(r.status===429?'Please wait a minute and try again.':'Something went wrong. Please try again.'))};
+function faces(){
+  $('faces').innerHTML=KINDS.map(([k,e,l])=>`<button type="button" data-k="${k}" aria-pressed="${mine.includes(k)}" ${known?'':'disabled'}>${e} ${l}${counts[k]?' <b>'+counts[k]+'</b>':''}</button>`).join('');
+}
+async function engage(){
+  if(!LIVE)return;
+  const id=sel?tab+'-'+sel:'';
+  $('engage').hidden=!id;
+  if(!id||id===post)return;
+  post=id;counts={};mine=[];known=false;$('thanks').textContent=$('cmsg').textContent='';$('comments').innerHTML='';faces();
+  const e=S[tab].list.find(x=>x.date===sel),title=e?(e.title||e.point):'Toni☆ Learning Hub';
+  $('share').href='https://wa.me/?text='+encodeURIComponent('“'+title+'” on Toni☆ Learning Hub: '+location.origin+'/?utm_source=whatsapp&utm_medium=social#'+id);
+  try{
+    const r=await fetch('/api/hub?post='+id+'&v='+vid);
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    if(id!==post)return;
+    counts=d.counts;mine=d.mine;known=true;faces();
+    $('comments').innerHTML=d.comments.length?d.comments.map(c=>`<div class="cm"><p class="lab">${esc(c.name)} · ${new Date(c.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</p><p>${esc(c.text)}</p></div>`).join(''):'<p class="hint">Be the first to comment.</p>';
+  }catch{if(id===post)$('thanks').textContent="Reactions and comments couldn't load. Please refresh the page."}
+}
+$('faces').onclick=async ev=>{
+  const b=ev.target.closest('button[data-k]');if(!b||!known)return;
+  const k=b.dataset.k,on=!mine.includes(k),id=post;
+  const flip=o=>{mine=o?[...mine,k]:mine.filter(x=>x!==k);counts[k]=Math.max(0,(counts[k]||0)+(o?1:-1));faces()};
+  flip(on);$('faces').querySelector(`[data-k=${k}]`).focus();
+  $('thanks').textContent=on?'Thank you! Toni will see this.':'';
+  try{await send({action:'react',kind:k,on,v:vid});if(on)note('reaction',{reaction:k})}
+  catch(e){if(id===post){flip(!on);$('thanks').textContent=e.message}}
+};
+$('share').onclick=()=>note('share',{method:'WhatsApp',content_type:'post',item_id:post});
+$('cform').onsubmit=async ev=>{
+  ev.preventDefault();const b=ev.target.querySelector('.send'),id=post;b.disabled=true;$('cmsg').textContent='Sending…';
+  try{await send({action:'comment',name:$('cname').value,text:$('ctext').value,website:$('cweb').value});
+    $('ctext').value='';if(id===post)$('cmsg').textContent='Thank you! Your comment will show here once Toni has read it.';note('comment_sent',{})}
+  catch(e){if(id===post)$('cmsg').textContent=e.message}
+  b.disabled=false;
+};
+function go(t,d,push){tab=t;sel=d;render();if(push){const h='#'+t+(sel?'-'+sel:'');if(location.hash!==h)History.prototype.replaceState.call(history,null,'',h)}track();engage()}
 function fromHash(){const m=location.hash.match(/^#(dd|cv|wr)(?:-(\d{4}-\d{2}-\d{2}))?$/);if(m)go(m[1],m[2]||null,false);else go('dd',null,false)}
 
 $('tab-dd').onclick=()=>go('dd',null,true);

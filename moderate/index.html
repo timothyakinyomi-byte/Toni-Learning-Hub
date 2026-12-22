@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Approve comments · Toni☆</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f1f3d;color:#f4ecd8;font:17px/1.6 Georgia,serif}
+main{max-width:680px;margin:0 auto;padding:28px 16px 60px}h1{font-size:30px;margin:0 0 6px}h2{font-size:20px;color:#d4af37;margin:30px 0 10px}
+input{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #d4af37;font:inherit;background:#fffdf7;color:#0f1f3d;margin:6px 0 12px}
+button{min-height:44px;padding:8px 20px;border-radius:24px;border:1px solid #d4af37;background:#d4af37;color:#0f1f3d;font:700 16px Georgia,serif;cursor:pointer;margin-right:8px}
+button.no{background:transparent;color:#f4ecd8}button:disabled{opacity:.5}
+article{background:#172c52;border:1px solid #d4af3755;border-radius:16px;padding:16px 18px;margin:0 0 12px}
+article p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.meta{font-size:14px;opacity:.85}#msg{min-height:1.6em}
+</style></head><body><main>
+<h1>Approve comments</h1>
+<form id="in"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required><button>Open</button></form>
+<p id="msg" role="status"></p><div id="out"></div>
+</main><script>
+const $=i=>document.getElementById(i),N={dd:'The Daily Deposit',cv:'Chapter & Verse',wr:'The Word, Retold'};let pw='';
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+async function call(b){$('msg').textContent='Loading…';
+ try{const r=await fetch('/api/moderate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,password:pw})});
+ const d=await r.json().catch(()=>({error:'Too many tries. Wait a minute and try again.'}));
+ if(!r.ok){$('msg').textContent=d.error||'Something went wrong.';return}
+ $('msg').textContent='';$('in').hidden=true;show(d)}catch{$('msg').textContent='No connection. Please try again.'}}
+function row(c,wait){const a=el('article'),[s,...d]=c.key.split('/')[1].split('-');
+ a.append(el('p',c.name+' · '+N[s]+', '+d.join('-'),'meta'),el('p',c.text));
+ const btn=(t,act,cl)=>{const b=el('button',t,cl);b.onclick=()=>{if(act==='delete'&&!confirm('Delete this comment for good?'))return;a.querySelectorAll('button').forEach(x=>x.disabled=true);call({action:act,key:c.key})};return b};
+ if(wait)a.append(btn('Approve','approve'));a.append(btn('Delete','delete','no'));return a}
+function show(d){const o=$('out');o.replaceChildren(el('h2','Waiting for you ('+d.pending.length+')'));
+ d.pending.length?d.pending.forEach(c=>o.append(row(c,true))):o.append(el('p','Nothing waiting.'));
+ o.append(el('h2','On the site ('+d.approved.length+')'));d.approved.forEach(c=>o.append(row(c,false)))}
+$('in').onsubmit=e=>{e.preventDefault();pw=$('pw').value;call({action:'list'})};
+</script></body></html>
