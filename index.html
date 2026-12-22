@@ -76,6 +76,14 @@ body.wr .try{background:#c9a22724}
 body.wr .pidgin{font:italic 700 18px/1.4 'Playfair Display',serif;color:light-dark(#9c7c12,var(--gold))}
 @media(max-width:480px){.tabs button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){body{transition:none}}
+.priv{text-align:center;margin:-28px 0 0;padding:0 16px 64px}
+.priv button{font:14px/1.4 Lora,Georgia,serif;min-height:44px;padding:8px 14px;border:0;background:none;color:inherit;opacity:.8;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#privacy{max-width:560px;width:calc(100% - 32px);max-height:85vh;overflow:auto;border:1px solid var(--gold);border-radius:20px;padding:24px;background:var(--cream);color:var(--navy);font:16px/1.6 Lora,Georgia,serif}
+#privacy::backdrop{background:#000a}
+#privacy h2{font:700 28px/1.2 'Playfair Display',Georgia,serif;margin:0 0 12px}
+#privacy p{margin:0 0 12px}
+#privacy a{color:inherit}
+#privacy form button{font:700 16px/1.2 'Playfair Display',Georgia,serif;min-height:44px;padding:8px 24px;border:0;border-radius:24px;background:var(--navy);color:var(--cream);cursor:pointer}
 </style></head>
 <body class="dd">
 <div class="wrap">
@@ -96,6 +104,15 @@ body.wr .pidgin{font:italic 700 18px/1.4 'Playfair Display',serif;color:light-da
 </main>
 </div>
 <footer id="foot">Toni☆ · Learn something new every day</footer>
+<p class="priv"><button type="button" onclick="document.getElementById('privacy').showModal()">Privacy</button></p>
+<dialog id="privacy" aria-labelledby="privacy-title">
+<h2 id="privacy-title">Privacy</h2>
+<p>This site uses Google Analytics to count visits and see which posts are read. It sets cookies in your browser and tells us things like the pages you open, your type of device, your approximate location and how you found the site.</p>
+<p>We don't ask for your name, email or phone number, and we use these reports only to understand and improve the site.</p>
+<p>Google processes this information for us. You can read <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses it</a>.</p>
+<p>If you'd rather not be counted, block cookies in your browser settings or use <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google's opt-out add-on</a>. The site will still work.</p>
+<form method="dialog"><button>Close</button></form>
+</dialog>
 
 <script>
 /* ============================================================
