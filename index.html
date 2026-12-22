@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Toni☆ Learning Hub</title>
+<script>
+/* Google Analytics: counts visits on the live website only. Keep this block. */
+if(/(^|\.)toni-learning-hub\.com\.ng$/.test(location.hostname)){
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){dataLayer.push(arguments)};
+  gtag('js',new Date());
+  gtag('config','G-MHTK1KXJTG',{send_page_view:false});
+  const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-MHTK1KXJTG';document.head.append(g);
+}
+</script>
 <meta name="claude:search" content="A simple learning site with three series: The Daily Deposit, a daily career point and word of the day on navy and gold; Chapter &amp; Verse, short book summaries on cream and green; and The Word, Retold, Bible stories told in modern words with lessons, on cream and purple. Visitors pick a series, tap a date and scroll through that day's entry. Also known as a daily tips archive, book summary library or daily devotional.">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Lora:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -293,7 +303,17 @@ function render(){
   $('entry').innerHTML=`<p class="day">${FULLD[x.getDay()]}, ${x.getDate()} ${FULLM[x.getMonth()]} ${x.getFullYear()}</p>`+
     items.map(tab==='dd'?depositHTML:tab==='cv'?bookHTML:storyHTML).join('');
 }
-function go(t,d,push){tab=t;sel=d;render();if(push){const h='#'+t+(sel?'-'+sel:'');if(location.hash!==h)history.replaceState(null,'',h)}}
+/* Google Analytics: one page view per series and day opened (native replaceState avoids double counting) */
+let seen='';
+function track(){
+  if(!window.gtag)return;
+  const k={dd:['daily-deposit','The Daily Deposit'],cv:['chapter-and-verse','Chapter & Verse'],wr:['the-word-retold','The Word, Retold']}[tab];
+  const e=S[tab].list.find(x=>x.date===sel),path='/'+k[0]+(sel?'/'+sel:'');
+  if(path===seen)return;
+  seen=path;
+  gtag('event','page_view',{page_title:k[1]+(e?': '+(e.title||e.point):''),page_location:location.origin+path+location.search});
+}
+function go(t,d,push){tab=t;sel=d;render();if(push){const h='#'+t+(sel?'-'+sel:'');if(location.hash!==h)History.prototype.replaceState.call(history,null,'',h)}track()}
 function fromHash(){const m=location.hash.match(/^#(dd|cv|wr)(?:-(\d{4}-\d{2}-\d{2}))?$/);if(m)go(m[1],m[2]||null,false);else go('dd',null,false)}
 
 $('tab-dd').onclick=()=>go('dd',null,true);
